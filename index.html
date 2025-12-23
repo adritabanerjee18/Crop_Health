@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌱 Crop Health Monitoring Prototype</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; padding: 0; background-color: #f5f5f5; }
+    header { background-color: #4CAF50; color: white; text-align: center; padding: 15px; }
+    .container { max-width: 1100px; margin: auto; padding: 20px; }
+    .card { background: white; border-radius: 10px; padding: 20px; margin-bottom: 20px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);}
+    .card h2 { margin-top: 0; color: #333; }
+    .btn { background: #4CAF50; color: white; padding: 10px 15px; border: none;
+      border-radius: 5px; cursor: pointer; }
+    .btn:hover { background: #45a049; }
+    .dashboard { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+    .metric { background: #e8f5e9; padding: 15px; border-radius: 8px; text-align: center; }
+    textarea, input, select { width: 100%; padding: 10px; margin-top: 8px; border-radius: 5px; border: 1px solid #ccc; }
+    .community { max-height: 150px; overflow-y: auto; border: 1px solid #ddd; padding: 10px;
+      border-radius: 5px; background: #fafafa; }
+    .msg { margin-bottom: 8px; }
+    .msg strong { color: #4CAF50; }
+    .lang-select { margin: 10px; padding: 5px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1 id="title">🌱 Crop Health Monitoring Prototype</h1>
+    <select class="lang-select" onchange="setLanguage(this.value)">
+      <option value="en">English</option>
+      <option value="hi">हिंदी</option>
+      <option value="or">ଓଡ଼ିଆ</option>
+    </select>
+  </header>
+  <div class="container">
+    <div class="card">
+      <h2 id="upload-title">Upload Soil Health Card (SHC)</h2>
+      <input type="file" class="upload">
+      <input type="text" id="location" placeholder="Enter farm location (e.g. Delhi, India)">
+      <button class="btn" id="analyze-btn" onclick="analyze()">Analyze</button>
+    </div>
+    <div class="card dashboard">
+      <div class="metric"><h3 id="soil-nitrogen">Soil Nitrogen</h3><p id="nitrogen">--</p></div>
+      <div class="metric"><h3 id="crop-health">Crop Health</h3><p id="health">--</p></div>
+      <div class="metric"><h3 id="recommendation-label">Recommendation</h3><p id="recommendation">--</p></div>
+      <div class="metric"><h3 id="pesticide-need">Pesticide Need</h3><p id="pesticide">--</p></div>
+    </div>
+    <div class="card">
+      <h2 id="calc-title">💰 Cost Savings Calculator</h2>
+      <input type="number" id="acre" placeholder="Enter farm size (in acres)">
+      <button class="btn" id="calc-btn" onclick="calculate()">Calculate</button>
+      <p id="calcResult"></p>
+    </div>
+    <div class="card">
+      <h2 id="alert-title">📲 Alerts Simulation</h2>
+      <button class="btn" id="alert-btn" onclick="sendAlert()">Send Fake SMS Alert</button>
+      <p id="alertBox"></p>
+    </div>
+    <div class="card">
+      <h2 id="drone-title">🚁 Drone Demo Footage</h2>
+      <img src="https://upload.wikimedia.org/wikipedia/commons/b/b0/Drone_in_Agriculture.jpg" width="100%" alt="Drone Demo">
+    </div>
+    <div class="card">
+      <h2 id="disease-title">🤖 AI Disease Detection (Demo)</h2>
+      <input type="file" onchange="detectDisease()">
+      <p id="diseaseResult"></p>
+    </div>
+    <div class="card">
+      <h2 id="voice-title">🎙 Voice Assistant (Demo)</h2>
+      <button class="btn" id="voice-btn" onclick="speak()">Ask</button>
+    </div>
+    <div class="card">
+      <h2 id="startup-title">🔗 Connect with Startups/NGOs</h2>
+      <ul id="startup-list">
+        <li><strong>AgriTech Co.</strong> – Precision spraying service</li>
+        <li><strong>Kisan NGO</strong> – Free SHC awareness camps</li>
+        <li><strong>DroneHub</strong> – Affordable drone rentals</li>
+      </ul>
+    </div>
+    <div class="card map-demo">
+      <h2 id="map-title">📍 Field Map & Drone Monitoring</h2>
+      <iframe src="https://www.google.com/maps/embed?pb=!1m18..." width="100%" height="300" style="border:0;" allowfullscreen="" loading="lazy"></iframe>
+      <p id="map-note"><i>(Red marked areas need pesticide application)</i></p>
+    </div>
+    <div class="card">
+      <h2 id="chat-title">👩‍🌾 Farmer Community Chat</h2>
+      <div class="community" id="chatBox"></div>
+      <input type="text" id="chatInput" placeholder="Type message...">
+      <button class="btn" id="chat-btn" onclick="sendMsg()">Send</button>
+    </div>
+  </div>
+<script>
+let currentLang = "en";
+const translations = {
+  en: {
+    ui: {
+      title: "🌱 Crop Health Monitoring Prototype",
+      upload: "Upload Soil Health Card (SHC)",
+      location: "Enter farm location (e.g. Delhi, India)",
+      analyzeBtn: "Analyze",
+      soilNitrogen: "Soil Nitrogen", cropHealth: "Crop Health",
+      recommendation: "Recommendation", pesticide: "Pesticide Need",
+      calcTitle: "💰 Cost Savings Calculator", calcBtn: "Calculate",
+      alertTitle: "📲 Alerts Simulation", alertBtn: "Send Fake SMS Alert",
+      droneTitle: "🚁 Drone Demo Footage",
+      diseaseTitle: "🤖 AI Disease Detection (Demo)",
+      voiceTitle: "🎙 Voice Assistant (Demo)", voiceBtn: "Ask",
+      startupTitle: "🔗 Connect with Startups/NGOs",
+      mapTitle: "📍 Field Map & Drone Monitoring", mapNote: "(Red marked areas need pesticide application)",
+      chatTitle: "👩‍🌾 Farmer Community Chat", chatPlaceholder: "Type message...", chatBtn: "Send"
+    },
+    analyze: { nitrogen: "Low ⚠", health: "75% ✅", recommendation: "Best Crop: Wheat 🌾 | Alternate: Pulses 🌱", pesticide: "Detected in patches" },
+    calculate: { enterAcres: "Enter acres", manual: "Manual spraying", drone: "Drone", savings: "Savings" },
+    sendAlert: "📩 SMS: Nitrogen low in soil. Use Urea 5kg/acre. [Demo]",
+    detectDisease: "Detected: Leaf Rust 🌿⚠ (Recommendation: Fungicide spray)",
+    speak: "Your wheat crop is healthy, but nitrogen is low."
+  },
+  hi: {
+    ui: {
+      title: "🌱 फसल स्वास्थ्य निगरानी प्रोटोटाइप",
+      upload: "मृदा स्वास्थ्य कार्ड (SHC) अपलोड करें",
+      location: "खेत का स्थान दर्ज करें (जैसे दिल्ली, भारत)",
+      analyzeBtn: "विश्लेषण करें",
+      soilNitrogen: "मिट्टी में नाइट्रोजन", cropHealth: "फसल स्वास्थ्य",
+      recommendation: "सिफारिश", pesticide: "कीटनाशक की आवश्यकता",
+      calcTitle: "💰 लागत बचत कैलकुलेटर", calcBtn: "गणना करें",
+      alertTitle: "📲 अलर्ट सिमुलेशन", alertBtn: "फर्जी SMS अलर्ट भेजें",
+      droneTitle: "🚁 ड्रोन डेमो फुटेज",
+      diseaseTitle: "🤖 एआई रोग पहचान (डेमो)",
+      voiceTitle: "🎙 वॉयस असिस्टेंट (डेमो)", voiceBtn: "पूछें",
+      startupTitle: "🔗 स्टार्टअप/NGO से जुड़ें",
+      mapTitle: "📍 फील्ड मानचित्र और ड्रोन निगरानी", mapNote: "(लाल चिह्नित क्षेत्रों में कीटनाशक की आवश्यकता है)",
+      chatTitle: "👩‍🌾 किसान समुदाय चैट", chatPlaceholder: "संदेश लिखें...", chatBtn: "भेजें"
+    },
+    analyze: { nitrogen: "कम ⚠", health: "75% ✅", recommendation: "सर्वश्रेष्ठ फसल: गेहूं 🌾 | वैकल्पिक: दालें 🌱", pesticide: "कुछ जगहों पर कीटनाशक मिला" },
+    calculate: { enterAcres: "एकड़ दर्ज करें", manual: "मैन्युअल छिड़काव", drone: "ड्रोन", savings: "बचत" },
+    sendAlert: "📩 एसएमएस: मिट्टी में नाइट्रोजन कम है। यूरिया 5किग्रा/एकड़ डालें। [डेमो]",
+    detectDisease: "पाया गया: लीफ रस्ट 🌿⚠ (सिफारिश: फफूंदनाशक छिड़काव)",
+    speak: "आपकी गेहूं की फसल स्वस्थ है, लेकिन नाइट्रोजन कम है।"
+  },
+  or: {
+    ui: {
+      title: "🌱 ଫସଲ ସ୍ୱାସ୍ଥ୍ୟ ନିରୀକ୍ଷଣ ପ୍ରୋଟୋଟାଇପ୍",
+      upload: "ମୃଦା ସ୍ୱାସ୍ଥ୍ୟ କାର୍ଡ (SHC) ଅପଲୋଡ୍ କରନ୍ତୁ",
+      location: "ଖେତର ସ୍ଥାନ ଲେଖନ୍ତୁ (ଉଦା: ଦିଲ୍ଲୀ, ଭାରତ)",
+      analyzeBtn: "ବିଶ୍ଳେଷଣ କରନ୍ତୁ",
+      soilNitrogen: "ମାଟିରେ ନାଇଟ୍ରୋଜେନ୍", cropHealth: "ଫସଲ ସ୍ୱାସ୍ଥ୍ୟ",
+      recommendation: "ସୁପାରିଶ", pesticide: "କୀଟନାଶକ ଆବଶ୍ୟକତା",
+      calcTitle: "💰 ଖର୍ଚ୍ଚ ବଚତ ହିସାବ", calcBtn: "ହିସାବ କରନ୍ତୁ",
+      alertTitle: "📲 ଆଲର୍ଟ ସିମ୍ୟୁଲେସନ୍", alertBtn: "ନକଲ SMS ଆଲର୍ଟ ପଠାନ୍ତୁ",
+      droneTitle: "🚁 ଡ୍ରୋନ୍ ଡେମୋ ଭିଡିଓ",
+      diseaseTitle: "🤖 ଏଆଇ ରୋଗ ଚିହ୍ନଟ (ଡେମୋ)",
+      voiceTitle: "🎙 ଭୋଇସ୍ ଅସିଷ୍ଟାଣ୍ଟ (ଡେମୋ)", voiceBtn: "ପଚାରନ୍ତୁ",
+      startupTitle: "🔗 ଷ୍ଟାର୍ଟଅପ୍/NGO ସହିତ ଯୋଡ଼ନ୍ତୁ",
+      mapTitle: "📍 କ୍ଷେତ୍ର ମାନଚିତ୍ର ଓ ଡ୍ରୋନ୍ ନିରୀକ୍ଷଣ", mapNote: "(ଲାଲ ଚିହ୍ନିତ ସ୍ଥାନରେ କୀଟନାଶକ ଆବଶ୍ୟକ)",
+      chatTitle: "👩‍🌾 କୃଷକ ସମୁଦାୟ ଚାଟ୍", chatPlaceholder: "ସନ୍ଦେଶ ଲେଖନ୍ତୁ...", chatBtn: "ପଠାନ୍ତୁ"
+    },
+    analyze: { nitrogen: "କମ ⚠", health: "୭୫% ✅", recommendation: "ସର୍ବୋତ୍ତମ ଫସଲ: ଗହମ 🌾 | ପରିବର୍ତ୍ତି: ଡାଲି 🌱", pesticide: "କିଛି ସ୍ଥାନରେ କୀଟନାଶକ ଚିହ୍ନଟ" },
+    calculate: { enterAcres: "ଏକର ଲେଖନ୍ତୁ", manual: "ହସ୍ତଚାଳିତ ଛିଟା", drone: "ଡ୍ରୋନ୍", savings: "ବଚତ" },
+    sendAlert: "📩 SMS: ମାଟିରେ ନାଇଟ୍ରୋଜେନ୍ କମ। ୟୁରିଆ ୫କିଗ୍ରା/ଏକର ବ୍ୟବହାର କରନ୍ତୁ। [ଡେମୋ]",
+    detectDisease: "ଚିହ୍ନଟ: ପତ୍ରରେ ଝର୍କା 🌿⚠ (ସୁପାରିଶ: ଫଙ୍ଗିସାଇଡ୍ ଛିଟା)",
+    speak: "ଆପଣଙ୍କର ଗହମ ଫସଲ ସୁସ୍ଥ ଅଛି, କିନ୍ତୁ ନାଇଟ୍ରୋଜେନ୍ କମ।"
+  }
+};
+function updateUI() {
+  let ui = translations[currentLang].ui;
+  document.getElementById("title").innerText = ui.title;
+  document.getElementById("upload-title").innerText = ui.upload;
+  document.getElementById("location").placeholder = ui.location;
+  document.getElementById("analyze-btn").innerText = ui.analyzeBtn;
+  document.getElementById("soil-nitrogen").innerText = ui.soilNitrogen;
+  document.getElementById("crop-health").innerText = ui.cropHealth;
+  document.getElementById("recommendation-label").innerText = ui.recommendation;
+  document.getElementById("pesticide-need").innerText = ui.pesticide;
+  document.getElementById("calc-title").innerText = ui.calcTitle;
+  document.getElementById("calc-btn").innerText = ui.calcBtn;
+  document.getElementById("alert-title").innerText = ui.alertTitle;
+  document.getElementById("alert-btn").innerText = ui.alertBtn;
+  document.getElementById("drone-title").innerText = ui.droneTitle;
+  document.getElementById("disease-title").innerText = ui.diseaseTitle;
+  document.getElementById("voice-title").innerText = ui.voiceTitle;
+  document.getElementById("voice-btn").innerText = ui.voiceBtn;
+  document.getElementById("startup-title").innerText = ui.startupTitle;
+  document.getElementById("map-title").innerText = ui.mapTitle;
+  document.getElementById("map-note").innerText = ui.mapNote;
+  document.getElementById("chat-title").innerText = ui.chatTitle;
+  document.getElementById("chatInput").placeholder = ui.chatPlaceholder;
+  document.getElementById("chat-btn").innerText = ui.chatBtn;
+}
+function analyze() {
+  let t = translations[currentLang].analyze;
+  document.getElementById("nitrogen").innerText = t.nitrogen;
+  document.getElementById("health").innerText = t.health;
+  document.getElementById("recommendation").innerText = t.recommendation;
+  document.getElementById("pesticide").innerText = t.pesticide;
+}
+function calculate() {
+  let acre = document.getElementById("acre").value;
+  if (!acre) return alert(translations[currentLang].calculate.enterAcres);
+  let manual = acre * 500, drone = acre * 200, saving = manual - drone;
+  let t = translations[currentLang].calculate;
+  document.getElementById("calcResult").innerText = `${t.manual}: ₹${manual}, ${t.drone}: ₹${drone}, ${t.savings}: ₹${saving}`;
+}
+function sendAlert() { document.getElementById("alertBox").innerText = translations[currentLang].sendAlert; }
+function detectDisease() { document.getElementById("diseaseResult").innerText = translations[currentLang].detectDisease; }
+function speak() {
+  let msg = new SpeechSynthesisUtterance(translations[currentLang].speak);
+  msg.lang = currentLang === "en" ? "en-US" : currentLang === "hi" ? "hi-IN" : "or-IN";
+  window.speechSynthesis.speak(msg);
+}
+function sendMsg() {
+  let input = document.getElementById("chatInput"), chatBox = document.getElementById("chatBox");
+  if (input.value.trim() === "") return;
+  let div = document.createElement("div");
+  div.classList.add("msg");
+  div.innerHTML = `<strong>Farmer:</strong> ${input.value}`;
+  chatBox.appendChild(div); input.value = ""; chatBox.scrollTop = chatBox.scrollHeight;
+}
+function setLanguage(lang) {
+  currentLang = lang;
+  updateUI();
+}
+updateUI();
+</script>
+</body>
+</html>
